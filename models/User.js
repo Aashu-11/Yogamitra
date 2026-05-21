@@ -1,0 +1,54 @@
+const mongoose = require("mongoose");
+
+const RoutineStepSchema = new mongoose.Schema(
+  {
+    order: Number,
+    type: String,
+    id: Number,
+    duration: Number,
+  },
+  { _id: false },
+);
+
+const RoutineSchema = new mongoose.Schema(
+  {
+    total_duration: Number,
+    routine: [RoutineStepSchema],
+  },
+  { _id: false },
+);
+
+// ── NEW: store each recommendation with its reason ──────────────────────────
+const RecommendationItemSchema = new mongoose.Schema(
+  {
+    id: Number,
+    type: String, // "breathing" or null/undefined for pose
+    reason: mongoose.Schema.Types.Mixed, // { en, mr, hn }
+    name: mongoose.Schema.Types.Mixed,
+    image_url: String,
+    duration_seconds: Number,
+    repetitions: Number,
+    primary_benefits: mongoose.Schema.Types.Mixed,
+    difficulty_level: mongoose.Schema.Types.Mixed,
+    video: mongoose.Schema.Types.Mixed,
+  },
+  { _id: false },
+);
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    ageGroup: String,
+    gender: String,
+    routine: RoutineSchema,
+
+    // ── NEW ──────────────────────────────────────────────────────────────────
+    savedPoseRecommendations: [RecommendationItemSchema],
+    savedBreathingRecommendations: [RecommendationItemSchema],
+  },
+  { timestamps: true },
+);
+
+module.exports = mongoose.model("User", userSchema);
